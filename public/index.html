@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPL Mega Mock Auction — 150 Cr Purse</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="toast-container"></div>
+
+  <!-- LANDING / ROOM JOIN -->
+  <div id="landing-screen" class="screen active">
+    <div class="landing-card">
+      <div class="badge-pill">NO RETENTION • 10 TEAMS • ₹150 CR PURSE</div>
+      <h1>IPL MEGA MOCK AUCTION</h1>
+      <p class="subtitle">All players in the pool. Real-time multiplayer bidding with friends or AI bots.</p>
+
+      <div class="form-group">
+        <label for="player-name">Your Name</label>
+        <input id="player-name" type="text" placeholder="e.g. Virat" maxlength="18" />
+      </div>
+
+      <div class="landing-actions">
+        <button id="btn-create" class="btn btn-primary">Create Auction Room</button>
+        <div class="divider"><span>OR JOIN EXISTING</span></div>
+        <div class="join-row">
+          <input id="room-code-input" type="text" placeholder="ROOM CODE" maxlength="6" />
+          <button id="btn-join" class="btn btn-secondary">Join Room</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOBBY / TEAM SELECTION -->
+  <div id="lobby-screen" class="screen">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo-dot"></span>
+        <span>IPL MOCK AUCTION</span>
+      </div>
+      <div class="room-info">
+        Room Code: <strong id="lobby-room-code">-----</strong>
+        <button id="btn-copy-code" class="btn-small">Copy</button>
+      </div>
+    </header>
+
+    <main class="lobby-main">
+      <div class="lobby-header">
+        <div>
+          <h2>Select Your IPL Franchise</h2>
+          <p>Each team starts with <strong>₹150.00 Cr</strong> purse and <strong>0 retained players</strong>.</p>
+        </div>
+        <div id="host-lobby-controls" class="host-controls hidden">
+          <button id="btn-fill-ai" class="btn btn-secondary">Fill Empty Teams with AI</button>
+          <button id="btn-start-auction" class="btn btn-primary">Start Live Auction</button>
+        </div>
+      </div>
+
+      <div id="lobby-teams-grid" class="teams-grid"></div>
+    </main>
+  </div>
+
+  <!-- LIVE AUCTION ROOM -->
+  <div id="auction-screen" class="screen">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo-dot live"></span>
+        <span>LIVE AUCTION</span>
+        <span class="room-pill" id="live-room-code"></span>
+      </div>
+      <div class="progress-pill" id="player-progress">Player 0 / 0</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button id="btn-all-sets" class="btn-small">All Sets</button>
+        <button id="btn-browse-squads" class="btn-small">Browse Squads</button>
+        <button id="btn-playing-xi" class="btn-small" style="border-color:var(--green);color:var(--green);">Auto Playing XI</button>
+        <div id="host-live-controls" class="host-controls hidden">
+          <button id="btn-pause" class="btn-small">Pause</button>
+          <button id="btn-skip" class="btn-small danger">Hammer / Skip</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="auction-layout">
+      <!-- LEFT: AUCTION STAGE (AUCTIONEER + PLAYER ON RIGHT + ROUND TABLE) -->
+      <section class="stage-panel">
+        <!-- TOP STAGE: AUCTIONEER (LEFT) + PLAYER & BIDS (RIGHT) -->
+        <div class="auction-stage-grid">
+          <div class="auctioneer-box">
+            <div class="auctioneer-avatar">👩‍⚖️</div>
+            <div class="auctioneer-label">AUCTIONEER</div>
+            <div class="auctioneer-gavel">🔨</div>
+            <div class="timer-ring" style="margin-top:10px;">
+              <span id="bid-timer">12</span>
+              <small>SEC</small>
+            </div>
+          </div>
+
+          <div id="player-card" class="player-card" style="margin:0;">
+            <div class="player-set-row">
+              <span id="p-set" class="set-badge">MARQUEE</span>
+              <span id="p-overseas" class="overseas-badge hidden">OVERSEAS</span>
+            </div>
+            <div class="player-hero">
+              <div id="p-avatar" class="player-avatar">
+                <img id="p-photo" src="" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:14px;display:none;" />
+                <span id="p-initials">--</span>
+              </div>
+              <div>
+                <h1 id="p-name">Waiting for Auction...</h1>
+                <div class="player-meta" style="margin-bottom:0;">
+                  <span id="p-country">—</span> •
+                  <span id="p-role">—</span> •
+                  <span id="p-style">—</span>
+                </div>
+              </div>
+            </div>
+            <div class="player-stats-row">
+              <div class="stat-box">
+                <span class="stat-label">Base Price</span>
+                <span id="p-base" class="stat-val">₹0.00 Cr</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Rating</span>
+                <span id="p-rating" class="stat-val">—</span>
+              </div>
+              <div class="stat-box" style="border-color:var(--green);">
+                <span class="stat-label">Current Bid</span>
+                <span id="current-bid-amount" class="stat-val" style="color:var(--green);">₹0.00 Cr</span>
+              </div>
+            </div>
+            <div id="highest-bidder-badge" class="bidder-badge" style="margin-top:10px;">No Bids Yet</div>
+            <div id="p-ipl-stats" class="ipl-stats-bar"></div>
+          </div>
+        </div>
+
+        <!-- ROUND TABLE WITH SHINY TEAM BOARDS -->
+        <div class="round-table-arena">
+          <div class="round-table-surface">
+            <div class="table-center-glow">IPL MEGA AUCTION</div>
+            <div id="live-teams-list" class="round-table-seats"></div>
+          </div>
+        </div>
+
+        <div class="history-panel" style="padding:12px 16px;">
+          <h3 style="margin-bottom:8px;">Recent Hammer Results</h3>
+          <div id="history-list" class="history-list" style="max-height:110px;"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT: CURRENT SET, NEXT SET & BIDDING CONTROLS AT BOTTOM-RIGHT -->
+      <aside class="teams-panel" style="display:flex;flex-direction:column;justify-content:flex-start;gap:10px;padding-bottom:14px;">
+        <div>
+          <h3 id="current-set-title">Current Set (10 Players)</h3>
+          <div id="current-set-list" class="set-cards-grid" style="margin-bottom:8px;max-height:135px;"></div>
+          <h3 id="next-set-title">Next Set</h3>
+          <div id="next-set-list" class="set-cards-grid" style="max-height:105px;"></div>
+        </div>
+
+        <div id="my-squad-summary" style="background:#0d0d12;border:1px solid var(--card-border);border-radius:12px;padding:8px 12px;max-height:140px;overflow-y:auto;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:11px;font-weight:800;color:var(--gold);text-transform:uppercase;">My Bought Players</span>
+            <span id="my-squad-count" style="font-size:11px;font-weight:700;color:var(--muted);">0 / 24 (Min 18)</span>
+          </div>
+          <div id="my-squad-groups" style="font-size:12px;display:flex;flex-direction:column;gap:4px;"></div>
+        </div>
+
+        <div id="my-bid-controls" class="bid-controls">
+          <button id="btn-bid-next" class="btn btn-bid-main">BID ₹0.00 Cr</button>
+          <div class="quick-bids">
+            <button class="btn-quick" data-inc="0.5">+0.50 Cr</button>
+            <button class="btn-quick" data-inc="1">+1.00 Cr</button>
+            <button class="btn-quick" data-inc="2">+2.00 Cr</button>
+            <button id="btn-skip-vote" class="btn-skip-vote">Skip / Pass</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- SQUAD / BROWSE / PLAYING XI MODAL -->
+  <div id="squad-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-team-name">Team Squad</h3>
+        <button id="btn-close-modal" class="btn-small">Close</button>
+      </div>
+      <div id="modal-team-tabs" class="modal-tabs"></div>
+      <div id="modal-team-stats" class="modal-stats"></div>
+      <div id="modal-squad-list" class="modal-squad-list"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

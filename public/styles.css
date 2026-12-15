@@ -570,8 +570,14 @@ input:focus { border-color: var(--accent); }
 @media (max-width: 900px) {
   body { overflow-x: hidden; }
   .topbar { flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
-  .auction-layout { padding: 10px; gap: 12px; }
-  .auction-stage-grid { grid-template-columns: 1fr; }
+  .auction-layout { padding: 10px; gap: 12px; display: flex; flex-direction: column; }
+  .stage-panel { display: contents; }
+  .teams-panel { display: contents !important; }
+  .auction-stage-grid { grid-template-columns: 1fr; order: 1; }
+  #my-bid-controls { order: 2; }
+  .round-table-arena { order: 3; }
+  .history-panel { order: 4; }
+  #my-squad-summary { order: 5; }
   .auctioneer-box { flex-direction: row; justify-content: space-between; padding: 10px 14px; }
   .player-card h1 { font-size: 24px; }
   .player-avatar { width: 58px; height: 58px; font-size: 20px; }

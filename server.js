@@ -342,6 +342,11 @@ wss.on('connection', (ws) => {
       return;
     }
 
+    if (msg.type === 'PING') {
+      ws.send(JSON.stringify({ type: 'PONG' }));
+      return;
+    }
+
     if (msg.type === 'CREATE_ROOM') {
       const roomId = Math.random().toString(36).substring(2, 7).toUpperCase();
       const room = createRoom(roomId, msg.name || 'Host');
@@ -505,8 +510,12 @@ wss.on('connection', (ws) => {
       room.hostClientId = room.clients.keys().next().value;
     }
     if (room.clients.size === 0) {
-      clearTimers(room);
-      rooms.delete(currentRoomId);
+      setTimeout(() => {
+        if (room.clients.size === 0) {
+          clearTimers(room);
+          rooms.delete(currentRoomId);
+        }
+      }, 60000);
     } else {
       broadcast(room);
     }

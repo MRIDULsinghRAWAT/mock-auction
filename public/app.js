@@ -26,9 +26,18 @@ function showToast(message, variant = 'info') {
 
 function connectWS(onOpen) {
   ws = new WebSocket(`${wsProtocol}//${location.host}`);
-  ws.onopen = onOpen;
+  let pingInterval = null;
+  ws.onopen = () => {
+    pingInterval = setInterval(() => {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: 'PING' }));
+      }
+    }, 15000);
+    if (onOpen) onOpen();
+  };
   ws.onmessage = (event) => {
     const msg = JSON.parse(event.data);
+    if (msg.type === 'PONG') return;
     if (msg.type === 'JOINED') {
       myClientId = msg.clientId;
       roomState = msg.state;
@@ -43,7 +52,8 @@ function connectWS(onOpen) {
     }
   };
   ws.onclose = () => {
-    showToast('Disconnected from server.', 'error');
+    if (pingInterval) clearInterval(pingInterval);
+    showToast('Connection lost. Reconnecting...', 'warning');
   };
 }
 

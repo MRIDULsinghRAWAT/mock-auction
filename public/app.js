@@ -2,6 +2,7 @@ const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
 let ws = null;
 let myClientId = null;
 let myTeamId = null;
+let myName = 'Player';
 let roomState = null;
 
 const screens = {
@@ -54,20 +55,32 @@ function connectWS(onOpen) {
   ws.onclose = () => {
     if (pingInterval) clearInterval(pingInterval);
     showToast('Connection lost. Reconnecting...', 'warning');
+    if (roomState && roomState.id) {
+      const savedRoomId = roomState.id;
+      const savedTeamId = myTeamId;
+      setTimeout(() => {
+        connectWS(() => {
+          ws.send(JSON.stringify({ type: 'JOIN_ROOM', name: myName, roomId: savedRoomId }));
+          if (savedTeamId) {
+            setTimeout(() => ws.send(JSON.stringify({ type: 'SELECT_TEAM', teamId: savedTeamId })), 300);
+          }
+        });
+      }, 1500);
+    }
   };
 }
 
 // LANDING ACTIONS
 document.getElementById('btn-create').onclick = () => {
-  const name = document.getElementById('player-name').value.trim() || 'Host';
-  connectWS(() => ws.send(JSON.stringify({ type: 'CREATE_ROOM', name })));
+  myName = document.getElementById('player-name').value.trim() || 'Host';
+  connectWS(() => ws.send(JSON.stringify({ type: 'CREATE_ROOM', name: myName })));
 };
 
 document.getElementById('btn-join').onclick = () => {
-  const name = document.getElementById('player-name').value.trim() || 'Player';
+  myName = document.getElementById('player-name').value.trim() || 'Player';
   const roomId = document.getElementById('room-code-input').value.trim().toUpperCase();
   if (!roomId) return showToast('Enter a room code', 'warning');
-  connectWS(() => ws.send(JSON.stringify({ type: 'JOIN_ROOM', name, roomId })));
+  connectWS(() => ws.send(JSON.stringify({ type: 'JOIN_ROOM', name: myName, roomId })));
 };
 
 document.getElementById('btn-copy-code').onclick = () => {

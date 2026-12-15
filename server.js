@@ -166,7 +166,7 @@ function broadcast(room, type = 'STATE') {
   const payload = JSON.stringify({ type, state: serializeRoom(room) });
   for (const client of room.clients.values()) {
     if (client.ws.readyState === WebSocket.OPEN) {
-      client.ws.send(payload);
+      try { client.ws.send(payload); } catch {}
     }
   }
 }
@@ -175,7 +175,7 @@ function sendToast(room, message, variant = 'info') {
   const payload = JSON.stringify({ type: 'TOAST', message, variant });
   for (const client of room.clients.values()) {
     if (client.ws.readyState === WebSocket.OPEN) {
-      client.ws.send(payload);
+      try { client.ws.send(payload); } catch {}
     }
   }
 }
@@ -188,6 +188,10 @@ function clearTimers(room) {
   if (room.aiTimeout) {
     clearTimeout(room.aiTimeout);
     room.aiTimeout = null;
+  }
+  if (room.nextPlayerTimeout) {
+    clearTimeout(room.nextPlayerTimeout);
+    room.nextPlayerTimeout = null;
   }
 }
 
@@ -277,11 +281,12 @@ function finalizeCurrentPlayer(room) {
   room.skipVotes.clear();
   broadcast(room);
 
-  setTimeout(() => {
+  room.nextPlayerTimeout = setTimeout(() => {
+    room.nextPlayerTimeout = null;
     if (room.status === 'LIVE') {
       nextPlayer(room);
     }
-  }, 1800);
+  }, 1500);
 }
 
 function nextPlayer(room) {

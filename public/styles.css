@@ -1,14 +1,14 @@
 :root {
   --bg: #000000;
-  --card: #0a0a0c;
-  --card-border: #1f1f26;
-  --text: #f8fafc;
-  --muted: #94a3b8;
-  --accent: #3b82f6;
-  --accent-hover: #2563eb;
-  --gold: #f59e0b;
-  --green: #10b981;
-  --red: #ef4444;
+  --card: #0a0a0a;
+  --card-border: #262626;
+  --text: #ededed;
+  --muted: #888888;
+  --accent: #ffffff;
+  --accent-hover: #d4d4d4;
+  --gold: #f5a623;
+  --green: #00e599;
+  --red: #ff4d4f;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -94,10 +94,10 @@ input:focus { border-color: var(--accent); }
   cursor: pointer;
   transition: all 0.15s ease;
 }
-.btn-primary { background: var(--accent); color: white; width: 100%; }
-.btn-primary:hover { background: var(--accent-hover); }
-.btn-secondary { background: #1e293b; color: var(--text); border: 1px solid var(--card-border); }
-.btn-secondary:hover { background: #293548; }
+.btn-primary { background: #ffffff; color: #000000; width: 100%; }
+.btn-primary:hover { background: #e5e5e5; }
+.btn-secondary { background: #111111; color: var(--text); border: 1px solid var(--card-border); }
+.btn-secondary:hover { background: #1a1a1a; border-color: #404040; }
 
 .divider {
   margin: 18px 0;
@@ -130,9 +130,8 @@ input:focus { border-color: var(--accent); }
   align-items: center;
   justify-content: space-between;
   padding: 14px 24px;
-  background: rgba(19, 26, 42, 0.9);
+  background: #000000;
   border-bottom: 1px solid var(--card-border);
-  backdrop-filter: blur(8px);
 }
 
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
@@ -217,12 +216,10 @@ input:focus { border-color: var(--accent); }
 .stage-panel { display: flex; flex-direction: column; gap: 16px; }
 
 .player-card {
-  background: linear-gradient(145deg, #0d0d12 0%, #050507 100%);
-  border: 1px solid #27272f;
-  border-top: 3px solid var(--gold);
-  border-radius: 18px;
-  padding: 26px;
-  box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+  background: #0a0a0a;
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  padding: 22px;
 }
 
 .player-hero {

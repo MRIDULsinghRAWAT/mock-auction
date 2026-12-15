@@ -75,6 +75,10 @@ document.getElementById('btn-start-auction').onclick = () => {
   ws.send(JSON.stringify({ type: 'START_AUCTION' }));
 };
 
+document.getElementById('btn-speed').onclick = () => {
+  ws.send(JSON.stringify({ type: 'TOGGLE_SPEED' }));
+};
+
 document.getElementById('btn-pause').onclick = () => {
   ws.send(JSON.stringify({ type: 'PAUSE_RESUME' }));
 };
@@ -261,6 +265,7 @@ function renderAll() {
     showScreen('auction');
     document.getElementById('live-room-code').textContent = roomState.id;
     document.getElementById('host-live-controls').classList.toggle('hidden', !isHost);
+    document.getElementById('btn-speed').textContent = `Speed: ${roomState.speed || 1}x`;
     document.getElementById('btn-pause').textContent = roomState.status === 'PAUSED' ? 'Resume' : 'Pause';
     document.getElementById('player-progress').textContent =
       `Player ${Math.max(0, roomState.currentIndex + 1)} / ${roomState.totalPlayers}`;
@@ -293,6 +298,17 @@ function renderAuctionStage() {
   const p = roomState.currentPlayer;
   const bidBtn = document.getElementById('btn-bid-next');
   const quickBtns = document.querySelectorAll('.btn-quick');
+
+  if (roomState.status === 'STARTING') {
+    document.getElementById('p-name').textContent = `Auction Starting in ${roomState.timer}s...`;
+    document.getElementById('p-country').textContent = 'Get ready!';
+    document.getElementById('p-role').textContent = '10 Teams • ₹150 Cr Purse';
+    document.getElementById('p-style').textContent = '';
+    document.getElementById('bid-timer').textContent = roomState.timer;
+    bidBtn.disabled = true;
+    quickBtns.forEach(b => b.disabled = true);
+    return;
+  }
 
   if (roomState.status === 'ENDED') {
     document.getElementById('p-name').textContent = 'Auction Completed!';

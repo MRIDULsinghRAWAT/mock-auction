@@ -59,6 +59,7 @@ function createRoom(roomId, hostName) {
     highestBidder: null, // teamId
     skipVotes: new Set(), // clientIds who voted to skip
     timer: 0,
+    speed: 1, // 1 or 1.5
     timerInterval: null,
     aiTimeout: null,
     unsoldPlayers: [],
@@ -153,6 +154,7 @@ function serializeRoom(room) {
       ? getNextBidAmount(room.currentBid, room.currentPlayer.basePrice, !!room.highestBidder)
       : 0,
     timer: room.timer,
+    speed: room.speed,
     history: room.history.slice(-20).reverse(),
     unsoldCount: room.unsoldPlayers.length,
     playersCount: Array.from(room.clients.values()).map(c => ({
@@ -313,15 +315,19 @@ function nextPlayer(room) {
 
 function startTimer(room) {
   clearTimers(room);
+  const tickMs = room.speed === 1.5 ? 667 : 1000;
   room.timerInterval = setInterval(() => {
     if (room.status !== 'LIVE') return;
     room.timer -= 1;
+    if (room.timer === 5) {
+      sendToast(room, '⚠️ Going Once, Going Twice! 5 seconds left!', 'warning');
+    }
     if (room.timer <= 0) {
       finalizeCurrentPlayer(room);
     } else {
       broadcast(room);
     }
-  }, 1000);
+  }, tickMs);
 }
 
 wss.on('connection', (ws) => {
@@ -396,8 +402,33 @@ wss.on('connection', (ws) => {
 
     if (msg.type === 'START_AUCTION') {
       if (room.hostClientId !== clientId) return;
-      room.status = 'LIVE';
-      nextPlayer(room);
+      clearTimers(room);
+      room.status = 'STARTING';
+      room.timer = 10;
+      broadcast(room);
+      sendToast(room, 'Auction starting in 10 seconds! Get ready!', 'info');
+      room.timerInterval = setInterval(() => {
+        if (room.status !== 'STARTING') return;
+        room.timer -= 1;
+        if (room.timer <= 0) {
+          clearTimers(room);
+          room.status = 'LIVE';
+          nextPlayer(room);
+        } else {
+          broadcast(room);
+        }
+      }, 1000);
+      return;
+    }
+
+    if (msg.type === 'TOGGLE_SPEED') {
+      if (room.hostClientId !== clientId) return;
+      room.speed = room.speed === 1 ? 1.5 : 1;
+      if (room.status === 'LIVE') {
+        startTimer(room);
+      }
+      broadcast(room);
+      sendToast(room, `Auction speed set to ${room.speed}x`, 'info');
       return;
     }
 
